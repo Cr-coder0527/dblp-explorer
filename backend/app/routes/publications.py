@@ -20,7 +20,7 @@ def search_publications(
     sort_by: Literal['year', 'recent', 'title'] = Query('year'),
     sort_order: Literal['asc', 'desc'] = Query('desc'),
     limit: int = Query(20, ge=1, le=100),
-    offset: int = Query(0, ge=0)
+    offset: int = Query(0, ge=0, le=10000000)
 ):
     # Sanitize parameter values when invoked directly as Python function
     q = None if not isinstance(q, str) else q
