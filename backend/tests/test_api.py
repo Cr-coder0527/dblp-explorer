@@ -509,6 +509,27 @@ class IntelligenceAPI(TestCase):
         self.assertIn('top_venues', detail)
         self.assertIn('yearly_growth', detail)
 
+    def test_topic_timeline_ignores_nondecimal_digits(self):
+        url = '/api/topics/timeline?topics='
+        default = self.get(url + 'abc')
+        self.assertTrue(default)
+        self.assertEqual(self.get(url + '%C2%B2'), default)
+        chosen = self.get(url + '1')
+        self.assertTrue(chosen)
+        self.assertEqual(self.get(url + '1,%C2%B2,abc'), chosen)
+        self.assertEqual(self.get(url + '%D9%A1'), chosen)
+
+    def test_publication_and_momentum_offset_bounds(self):
+        for route in ('publications/search', 'authors/momentum'):
+            url = f'/api/{route}?offset='
+            for offset in (-1, 10000001, 99999999999999999999):
+                with self.subTest(route=route, offset=offset):
+                    self.assertEqual(self.client.get(url + str(offset)).status_code, 422)
+            for offset in (0, 1, 10000000):
+                with self.subTest(route=route, offset=offset):
+                    result = self.get(url + str(offset))
+                    self.assertEqual(result['offset'], offset)
+
     def test_publications_search_and_detail(self):
         search_res = self.get('/api/publications/search?q=Quantum')
         self.assertIn('items', search_res)
